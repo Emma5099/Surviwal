@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Surviwal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Noto+Kufi+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main>
+<header class="top">
+<div><h1 data-t="title">Surviwal</h1><p class="sub" data-t="sub">Could I survive in this country ?</p></div>
+<button id="menuBtn" aria-expanded="false" aria-controls="menu"><i></i><span data-t="menu">Menu</span></button>
+<div id="menu" hidden>
+<h3 data-t="langL">Langue</h3>
+<div class="seg"><button class="lg" data-l="fr" aria-pressed="true">Français</button><button class="lg" data-l="ar" lang="ar" aria-pressed="false">عربي</button></div>
+<h3 data-t="setL">Paramètres</h3>
+<label><input type="checkbox" id="spk" checked> <span data-t="voiceL">Voix des habitants</span></label>
+<label><input type="checkbox" id="txtmode"> <span data-t="textL">Afficher le texte (aide)</span></label>
+<label id="latL" hidden><input type="checkbox" id="lat" checked> <span data-t="lat">حروف لاتينية</span></label>
+<h3 data-t="howT">Comment jouer</h3>
+<p data-t="idle">Approche-toi de quelqu'un devant une boutique et appuie sur <kbd>Espace</kbd> pour parler.</p>
+<p data-t="help">Flèches, WASD ou ZQSD pour marcher · Espace pour parler · Échap pour sortir</p>
+<p data-t="tips"></p>
+<button id="reset" data-t="reset">Recommencer</button>
+</div>
+</header>
+<div class="tv">
+<span class="ant"></span>
+<div class="crt">
+<canvas id="scr" width="240" height="160" aria-label="Village en pixel art"></canvas>
+<div id="hud" class="box"></div>
+<button id="mbtn" class="box" aria-expanded="false"></button>
+<div id="toast" class="box"></div>
+<aside id="missions" class="box" hidden>
+<h2 data-t="missions">Missions</h2>
+<p id="prog"></p>
+<div id="bar"><i></i></div>
+<ul id="ms"></ul>
+</aside>
+<section id="talk" class="box" hidden>
+<header><b id="tn"></b><span id="tp"></span><button class="ib" id="x" aria-label="Fermer">✕</button></header>
+<div id="log" aria-live="polite"></div>
+<div id="chips"></div>
+<form id="f">
+<button type="button" class="go" id="mic" hidden aria-label="Parler"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0h-2a5 5 0 0 1-10 0zM11 18h2v4h-2z"/></svg></button>
+<input id="in" dir="auto" autocomplete="off" placeholder="Parle ou écris…">
+<button class="go" id="send" data-t="send">Envoyer</button>
+</form>
+<div id="st"></div>
+</section>
+<button id="start"><div><b data-t="title">Surviwal</b><span data-t="start">Clique ici pour commencer</span></div></button>
+</div>
+<div class="panel"><span class="led">ON</span><span class="knob"></span><span class="knob b"></span><span class="grill"></span></div>
+</div>
+<div class="stand"></div>
+<div id="pad"><div class="dp"><button data-k="up" aria-label="haut">▲</button><button data-k="left" aria-label="gauche">◀</button><i></i><button data-k="right" aria-label="droite">▶</button><button data-k="down" aria-label="bas">▼</button></div><button id="a" data-t="talkBtn">Parler</button></div>
+</main>
+
+<script src="js/lang.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
