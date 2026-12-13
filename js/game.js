@@ -168,32 +168,33 @@ document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target))
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),3000)}
 
 /* ---------- voice: Claude dictation (or browser speech) + read-aloud ---------- */
-let tts=null,dict=null,rec=null,listening=false,heard='',partial='',speakOn=true,speakUntil=0,micOK=false;
+let tts=null,dict=null,rec=null,listening=false,heard='',partial='',speakOn=true,speakUntil=0,micOK=false,micDenied=false;
 let textMode=store('surviwal-text')=='1',conv=null;
 const C=window.claude;
 const showHeard=()=>{if(textMode&&talking)$('in').value=(heard+partial).trim()};
 function setListen(on){listening=on;$('mic').classList.toggle('on',on);$('st').textContent=on?U().listen:''}
 function finishHeard(){const t=(heard+partial).trim();heard='';partial='';if(!t)return;
  if(textMode){if(talking){$('in').value=t;send()}}else if(conv)voiceSend(t)}
-function micFail(){micOK=false;$('mic').hidden=true;toast(U().nomic)}
-function webSpeech(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return;rec=new R();rec.lang=L().rec;rec.interimResults=true;
+function micReady(){micOK=true;micDenied=false;$('mic').hidden=false}
+function micFail(){micOK=false;micDenied=true;setListen(false);heard='';partial='';$('mic').hidden=false;toast(U().nomic)}
+function webSpeech(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return null;rec=new R();rec.lang=L().rec;rec.interimResults=true;rec.continuous=false;
  rec.onresult=e=>{heard='';partial=[...e.results].map(r=>r[0].transcript).join(' ');showHeard()};
- rec.onstart=()=>setListen(true);
+ rec.onstart=()=>{micDenied=false;setListen(true)};
  rec.onend=()=>{setListen(false);finishHeard()};
- rec.onerror=e=>{if(e.error=='not-allowed'||e.error=='service-not-allowed')micFail()};
- micOK=true;$('mic').hidden=false}
+ rec.onerror=e=>{setListen(false);if(e.error=='not-allowed'||e.error=='service-not-allowed')micFail()};
+ micReady();return rec}
 if(C&&C.use){
  C.use('tts').then(t=>tts=t).catch(()=>{});
- C.use('dictation').then(d=>{if(!d)return webSpeech();dict=d;micOK=true;$('mic').hidden=false;
+ C.use('dictation').then(d=>{if(!d)return webSpeech();dict=d;micReady();
   d.onPartial(({text})=>{partial=text;showHeard()});
   d.onFinal(({text})=>{heard+=text+' ';partial='';showHeard()});
   d.onState(({state})=>{const was=listening;setListen(state=='listening');if(was&&!listening)finishHeard()})}).catch(webSpeech);
 }else webSpeech();
 function startListen(){if(listening)return;heard='';partial='';if(textMode)$('in').value='';
- if(dict)dict.start().catch(e=>{const c=e&&(e.code||e.message||e);if(String(c).includes('not_granted'))micFail()});
- else if(rec){try{rec.lang=L().rec;rec.start()}catch(e){}}
- else toast(U().nomic)}
-function stopListen(){if(!listening)return;if(dict)dict.stop().catch(()=>{});else if(rec)rec.stop()}
+ if(dict)dict.start().then(()=>{micDenied=false}).catch(e=>{const c=e&&(e.code||e.message||e);if(String(c).includes('not_granted'))micFail();else toast(U().nomic)});
+ else{if(!rec||micDenied)webSpeech();if(rec){try{rec.lang=L().rec;rec.start()}catch(e){try{webSpeech();rec&&rec.start()}catch(e2){toast(U().nomic)}}}
+ else toast(U().nomic)}}
+function stopListen(){if(!listening)return;if(dict)dict.stop().catch(()=>{});else if(rec){try{rec.stop()}catch(e){}}}
 $('mic').onclick=()=>listening?stopListen():startListen();
 function say(text){speakUntil=performance.now()+700+text.length*65;if(!speakOn)return;
  if(tts)tts.speak(text,{language:L().voice}).catch(()=>{});
